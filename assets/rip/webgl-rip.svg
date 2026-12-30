@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <defs>
+    <pattern id="dot" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#e0e0e0"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="360" fill="#fafafa"/>
+  <rect width="800" height="360" fill="url(#dot)"/>
+  <rect x="24" y="24" width="752" height="312" fill="none" stroke="#d8d8d8" stroke-width="1"/>
+  <text x="42" y="50" font-family="monospace" font-size="11" font-weight="700" fill="#111111" letter-spacing="1.5">RIP // 02 · WEBGL PARTICLE PROTOTYPE</text>
+  <rect x="160" y="70" width="480" height="220" fill="none" stroke="#111111" stroke-width="1.2" stroke-dasharray="6 4"/><circle cx="290" cy="140" r="3" fill="#111"/><circle cx="330" cy="190" r="2" fill="#555"/><circle cx="400" cy="120" r="4" fill="#111"/><circle cx="460" cy="200" r="3" fill="#333"/><circle cx="510" cy="150" r="2.5" fill="#111"/><circle cx="360" cy="230" r="2" fill="#777"/><line x1="290" y1="140" x2="400" y2="120" stroke="#999" stroke-width="0.8"/><line x1="400" y1="120" x2="510" y2="150" stroke="#999" stroke-width="0.8"/><line x1="330" y1="190" x2="460" y2="200" stroke="#999" stroke-width="0.8"/><text x="275" y="265" font-family="monospace" font-size="11" fill="#666666">THREE.JS +600KB → DEPRECATED FOR SVG</text>
+</svg>

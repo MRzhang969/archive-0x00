@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <defs>
+    <pattern id="dot" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#e0e0e0"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="360" fill="#fafafa"/>
+  <rect width="800" height="360" fill="url(#dot)"/>
+  <rect x="24" y="24" width="752" height="312" fill="none" stroke="#d8d8d8" stroke-width="1"/>
+  <text x="42" y="50" font-family="monospace" font-size="11" font-weight="700" fill="#111111" letter-spacing="1.5">RIP // 01 · TERMINAL LAUNCHER WIREFRAME</text>
+  <rect x="110" y="65" width="580" height="230" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="6 4"/><rect x="110" y="65" width="580" height="28" fill="#111111"/><text x="126" y="83" font-family="monospace" font-size="11" fill="#fafafa">ARCHIVE_TERMINAL_V0.3 // [PAUSED]</text><text x="140" y="130" font-family="monospace" font-size="13" fill="#111111">$ cat readme.md</text><text x="140" y="158" font-family="monospace" font-size="12" fill="#666666">&gt; Loading index...</text><text x="140" y="186" font-family="monospace" font-size="12" fill="#666666">&gt; Deprecated: high cognitive load on first paint.</text><line x1="140" y1="220" x2="640" y2="220" stroke="#cccccc" stroke-dasharray="3 3"/><text x="140" y="250" font-family="monospace" font-size="11" fill="#888888">STATUS: ARCHIVED // REPLACED BY MINIMAL VAULT UI</text>
+</svg>
