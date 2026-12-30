@@ -1,8 +1,14 @@
 # Cloudflare Pages 缓存策略：图片与字体不必每次回源验证
-# 文件名带日期，覆盖同名文件概率极低，可放心长缓存
+# 规则按目录写死，不互相重叠（重叠会把 max-age 拼成一长串）
 
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/*
+/assets/logs/*
+  Cache-Control: public, max-age=604800
+
+/assets/docs/*
+  Cache-Control: public, max-age=604800
+
+/assets/rip/*
   Cache-Control: public, max-age=604800
