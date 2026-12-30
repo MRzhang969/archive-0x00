@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EDITOR // 0x00 — 档案室可视化编辑器 v5</title>
+  <style>
+    @font-face {
+      font-family: "ArchiveSerifLocal";
+      src: url("./assets/fonts/NotoSerifSC-Regular-subset.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ArchiveSerifLocal";
+      src: url("./assets/fonts/NotoSerifSC-SemiBold-subset.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #080808;
+      --bg-elev: #111111;
+      --bg-card: #161616;
+      --dot: rgba(255, 255, 255, 0.08);
+      --fg: #f5f5f5;
+      --fg-muted: #8a8a8a;
+      --border: #262626;
+      --border-strong: #f5f5f5;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-serif: "ArchiveSerifLocal", "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+    }
+
+    body.light {
+      --bg: #fafafa;
+      --bg-elev: #ffffff;
+      --bg-card: #f4f4f4;
+      --dot: #e0e0e0;
+      --fg: #111111;
+      --fg-muted: #666666;
+      --border: #d8d8d8;
+      --border-strong: #111111;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      min-height: 56px; padding: 8px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      background: transparent; color: var(--fg);
+      border: 1px solid var(--border); padding: 6px 11px;
+      font-family: var(--font-mono); font-size: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn:hover { border-color: var(--border-strong); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+    .btn.primary { border-color: var(--border-strong); background: var(--fg); color: var(--bg); font-weight: 600; }
+    .btn.sm { padding: 3px 8px; font-size: 11px; }
+    .btn.danger:hover { border-color: #ef4444; color: #ef4444; }
+
+    .layout {
+      max-width: 1280px; margin: 0 auto; padding: 18px 16px 64px;
+      display: grid; grid-template-columns: 270px 1fr; gap: 18px;
+    }
+
+    .panel {
+      background: var(--bg-elev); border: 1px solid var(--border); padding: 16px;
+    }
+    .panel-title {
+      font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted);
+      letter-spacing: 0.08em; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .item-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; }
+    .item-row {
+      border: 1px solid var(--border); padding: 10px 12px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px; transition: border-color 0.18s, background 0.18s;
+    }
+    .item-row:hover { border-color: var(--fg-muted); }
+    .item-row.active { border-color: var(--border-strong); background: var(--bg-card); }
+    .item-meta { font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); display: flex; justify-content: space-between; }
+    .item-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field-hint { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--fg-muted); }
+    label { font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--fg);
+      border: 1px solid var(--border); padding: 9px 11px;
+      font-family: var(--font-sans); font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--border-strong); }
+    textarea.body-editor {
+      min-height: 260px; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.75; resize: vertical;
+    }
+
+    .body-mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .body-mode-tabs { display: flex; gap: 6px; }
+
+    /* 可视化块编辑器 */
+    .visual-blocks {
+      display: flex; flex-direction: column; gap: 10px;
+      border: 1px solid var(--border); background: var(--bg); padding: 14px; min-height: 220px;
+    }
+    .block-card {
+      border: 1px solid var(--border); background: var(--bg-elev); padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .block-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted);
+    }
+    .block-tag {
+      border: 1px solid var(--border); padding: 1px 6px; color: var(--fg);
+    }
+    .block-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .block-content { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+    .block-content.is-heading { font-size: 16px; font-weight: 700; border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
+    .block-content.is-quote { border-left: 2px solid var(--border-strong); padding-left: 12px; color: var(--fg-muted); }
+    .block-content.is-code {
+      font-family: var(--font-mono); font-size: 12.5px; background: var(--bg);
+      border: 1px solid var(--border); padding: 10px; overflow-x: auto;
+    }
+    .block-empty {
+      text-align: center; color: var(--fg-muted); font-family: var(--font-mono); font-size: 12px; padding: 36px 12px;
+    }
+    .add-block-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .snippet-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .snippet-btn {
+      background: var(--bg-card); color: var(--fg); border: 1px solid var(--border);
+      padding: 4px 9px; font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    }
+    .snippet-btn:hover { border-color: var(--border-strong); }
+
+    .rip-box {
+      border: 1px dashed var(--border-strong); padding: 14px; margin-bottom: 14px;
+      display: none; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .rip-box.show { display: grid; }
+
+    .img-section { border: 1px solid var(--border); padding: 14px; margin-bottom: 14px; background: var(--bg); }
+    .img-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .img-card { border: 1px solid var(--border); background: var(--bg-elev); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .img-card img { width: 100%; height: 130px; object-fit: cover; border: 1px solid var(--border); background: #000; }
+    .img-card .img-name { font-family: var(--font-mono); font-size: 11px; word-break: break-all; color: var(--fg-muted); }
+    .img-card .img-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .preview-box {
+      border: 1px solid var(--border); background: var(--bg); padding: 28px 24px; min-height: 360px;
+    }
+    .preview-box.essay-mode {
+      max-width: 680px; margin: 0 auto; font-family: var(--font-serif); font-size: 15px; line-height: 1.9;
+    }
+    .preview-box h1 { font-size: 28px; margin-bottom: 12px; }
+    .preview-box h2 { font-size: 20px; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .preview-box.essay-mode h2 { font-size: 19px; border-bottom: 1px dashed var(--border); }
+    .preview-box p { margin-bottom: 14px; }
+    .preview-box blockquote {
+      margin: 20px 0; padding: 10px 16px; border-left: 2px solid var(--border-strong);
+      color: var(--fg-muted); background: color-mix(in srgb, var(--fg) 3%, transparent);
+    }
+    .preview-box pre {
+      background: var(--bg-elev); border: 1px solid var(--border); padding: 14px;
+      overflow-x: auto; font-family: var(--font-mono); font-size: 13px; margin: 16px 0;
+    }
+    .preview-box figure {
+      margin: 22px 0; padding: 10px; border: 1px solid var(--border); background: var(--bg-elev);
+    }
+    .preview-box figure.is-rip { border-style: dashed; }
+    .preview-box figure img { width: 100%; display: block; filter: grayscale(85%); transition: filter 0.3s; }
+    .preview-box figure:hover img { filter: grayscale(0%); }
+    .preview-box figcaption { margin-top: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); }
+
+    .upload-tip {
+      margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--border);
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-muted);
+    }
+    .status-toast { font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-muted); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    body.light .modal-overlay { background: rgba(250, 250, 250, 0.78); }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: min(560px, 100%); background: var(--bg-elev); border: 1px solid var(--border-strong);
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .form-grid, .rip-box { grid-template-columns: 1fr; }
+      .item-list { max-height: 190px; }
+    }
+  
+    /* === 编辑器内置的留言板抽屉 / 弹层 === */
+    .gb-modal-backdrop {
+      position: fixed; inset: 0; z-index: 950;
+      background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);
+      /* 顶部对齐：内容多时从上方开始读，不用先看到底部按钮 */
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 3vh 20px 20px; overflow-y: auto; overscroll-behavior: contain;
+    }
+    .gb-modal-backdrop.open { display: flex; }
+    .gb-modal {
+      width: min(920px, 96vw); max-height: 90vh;
+      background: #0d0d0d; color: #f5f5f5; border: 1px solid #2e2e2e;
+      display: flex; flex-direction: column; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    }
+    .gb-modal-head {
+      padding: 14px 18px; border-bottom: 1px solid #262626;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    }
+    .gb-modal-body {
+      padding: 18px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px;
+    }
+    @media (max-width: 780px) {
+      .gb-modal-backdrop { padding: 10px; }
+      .gb-modal { width: 100%; max-height: 94vh; }
+      .gb-modal-body { grid-template-columns: 1fr; }
+    }
+    .gb-panel { display: flex; flex-direction: column; gap: 10px; }
+    .gb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gb-source { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: #9a9a9a; border: 1px dashed #333; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .gb-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #a0a0a0; }
+    .gb-field input, .gb-field textarea {
+      background: #141414; color: #f5f5f5; border: 1px solid #2e2e2e;
+      padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; outline: none;
+    }
+    .gb-field input:focus, .gb-field textarea:focus { border-color: #f5f5f5; }
+    .gb-field textarea { min-height: 76px; resize: vertical; }
+    .gb-ed-list { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; }
+    .gb-ed-card {
+      background: #121212; border: 1px solid #262626; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .gb-ed-meta {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 6px; border-bottom: 1px dashed #2a2a2a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #9a9a9a;
+    }
+    .gb-ed-actions { display: flex; gap: 6px; }
+    .gb-ed-msg { font-size: 13px; line-height: 1.65; white-space: pre-wrap; color: #f0f0f0; }
+    .gb-ed-reply { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #9a9a9a; padding-left: 10px; }
+    .gb-modal-foot {
+      padding: 12px 18px; border-top: 1px solid #262626;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #888;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">EDITOR // 0x00 · 本地可视化归档台 v5</div>
+    <div class="toolbar-group">
+      <label class="btn" style="margin:0;">
+        打开本地文件夹
+        <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+      </label>
+      <label class="btn" style="margin:0;">
+        加载 archive-data.js
+        <input type="file" id="jsonFileInput" accept=".js,.json,application/javascript,application/json" hidden />
+      </label>
+      <button class="btn" type="button" onclick="loadFromServer()">重载 archive-data.js</button>
+      <button class="btn primary" type="button" onclick="exportArchiveData()">导出 archive-data.js</button>
+      <button class="btn" type="button" onclick="openGbEditor()">信号回执 [MSG]</button>
+      <button class="btn" type="button" onclick="toggleTheme()">反色</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <div class="panel-title">
+        <span>归档列表 (<span id="countAll">0</span>)</span>
+        <button class="btn sm" type="button" onclick="createNewItem()">+ 新建</button>
+      </div>
+      <div class="item-list" id="itemList"></div>
+      <div class="status-toast" id="statusToast" style="margin-top:10px;">正在读取 archive-data.js…</div>
+    </aside>
+
+    <section class="panel">
+      <div class="mode-tabs">
+        <button class="btn primary" id="tabEdit" type="button" onclick="switchTab('edit')">编辑表单</button>
+        <button class="btn" id="tabPreview" type="button" onclick="switchTab('preview')">实时预览</button>
+        <button class="btn danger" type="button" onclick="deleteCurrentItem()" style="margin-left:auto;">删除当前</button>
+      </div>
+
+      <div id="editView">
+        <div class="form-grid">
+          <div class="field">
+            <label>分区 TYPE</label>
+            <select id="fType" onchange="onTypeChange()">
+              <option value="log">[LOG] 生活随笔</option>
+              <option value="doc">[DOC] 技术文档</option>
+              <option value="rip">[RIP] 项目废案</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>日期 DATE</label>
+            <input type="date" id="fDate" />
+          </div>
+          <div class="field">
+            <label>唯一 ID（建议 分区-序号）</label>
+            <input type="text" id="fId" placeholder="log-02" />
+            <span class="field-hint" id="idHint"></span>
+          </div>
+          <div class="field">
+            <label>标签（逗号分隔）</label>
+            <input type="text" id="fTags" placeholder="随笔, 归档" />
+          </div>
+          <div class="field full">
+            <label>标题 TITLE</label>
+            <input type="text" id="fTitle" placeholder="输入文章标题..." />
+          </div>
+          <div class="field full">
+            <label>JSON 注释（_comment，仅方便自己看，前台自动忽略）</label>
+            <input type="text" id="fComment" placeholder="例如：【随笔】冬夜散步记录" />
+          </div>
+        </div>
+
+        <div class="rip-box" id="ripBox">
+          <div class="field"><label>起止时间</label><input type="text" id="fRipPeriod" placeholder="2026.09 — 2026.11" /></div>
+          <div class="field"><label>技术栈</label><input type="text" id="fRipStack" placeholder="HTML / CSS / JS" /></div>
+          <div class="field"><label>状态</label><input type="text" id="fRipStatus" placeholder="PAUSED / DEPRECATED" /></div>
+          <div class="field"><label>终止原因</label><input type="text" id="fRipReason" placeholder="简短复盘原因" /></div>
+        </div>
+
+        <div class="img-section">
+          <div class="panel-title" style="margin-bottom:4px;">
+            <span>配图管理（自动重命名 + 压缩预览 + 导出下载）</span>
+            <label class="btn sm" style="margin:0;">
+              + 选择图片
+              <input type="file" id="imgInput" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>导出最大宽度（px，手机原图建议 1200 以内）</label>
+            <input type="number" id="maxImgWidth" value="1200" min="400" max="2400" step="100" />
+          </div>
+          <div class="img-cards" id="imgCards"></div>
+          <div class="upload-tip" id="uploadGuide">
+            提示：点顶栏「打开本地文件夹」可直接加载整个项目目录（自动读取 <code>archive-data.js</code> 并映射本地 <code>assets/</code> 配图预览）。
+          </div>
+        </div>
+
+        <div class="field full">
+          <div class="body-mode-bar">
+            <label style="margin:0;">正文内容 BODY</label>
+            <div class="body-mode-tabs">
+              <button class="btn sm primary" id="bodyModeVisualBtn" type="button" onclick="setBodyMode('visual')">可视化编辑</button>
+              <button class="btn sm" id="bodyModeCodeBtn" type="button" onclick="setBodyMode('code')">代码编辑</button>
+            </div>
+          </div>
+
+          <div id="visualBodyWrap">
+            <div class="visual-blocks" id="visualBlocks"></div>
+            <div class="add-block-bar">
+              <button class="btn sm" type="button" onclick="openBlockModal('paragraph')">+ 添加段落</button>
+              <button class="btn sm" type="button" onclick="openBlockModal('heading')">+ 添加小标题</button>
+              <button class="btn sm" type="button" onclick="openBlockModal('quote')">+ 添加引用框</button>
+              <button class="btn sm" type="button" onclick="openBlockModal('code')">+ 添加代码块</button>
+            </div>
+          </div>
+
+          <div id="codeBodyWrap" style="display:none;">
+            <div class="snippet-bar">
+              <button class="snippet-btn" type="button" onclick="insertSnippet('## 小标题\n\n')">+ 小标题</button>
+              <button class="snippet-btn" type="button" onclick="insertSnippet('> 一句摘抄或念头\n\n')">+ 引用框</button>
+              <button class="snippet-btn" type="button" onclick="insertSnippet('```js\n// 代码\n```\n\n')">+ 代码块</button>
+              <button class="snippet-btn" type="button" onclick="insertSnippet('`code`')">+ 行内代码</button>
+            </div>
+            <textarea class="body-editor" id="fBody" placeholder="在这里像发随笔一样正常换行写字..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="previewView" style="display:none;">
+        <div class="preview-box" id="previewBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="blockModal" onclick="if(event.target===this) closeBlockModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="blockModalTitle">添加内容块</span>
+        <button class="btn sm" type="button" onclick="closeBlockModal()">✕</button>
+      </div>
+      <div class="field" id="modalLangWrap" style="display:none;">
+        <label>代码语言（可选，如 js / css / html / py）</label>
+        <input type="text" id="modalLang" placeholder="js" />
+      </div>
+      <div class="field">
+        <label id="modalContentLabel">内容</label>
+        <textarea id="modalContent" rows="6" style="font-family:var(--font-mono);font-size:13.5px;"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" onclick="closeBlockModal()">取消</button>
+        <button class="btn primary" type="button" onclick="saveBlockModal()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./archive-data.js"></script>
+  <script src="./guestbook-data.js"></script>
+  <script>
+    const DRAFT_KEY = "archive-editor-draft-v5";
+    const FALLBACK_META = {
+      _说明: "ARCHIVE // 0x00 数字档案室数据文件（archive-data.js）。只需维护 items 数组，新增文章可通过 editor.html 可视化编辑导出并覆盖本文件。",
+      _字段说明: {
+        id: "唯一标识，建议用 分区-序号，如 doc-03 / rip-03 / log-02",
+        type: "分区类型：doc(技术文档) | rip(项目废案) | log(生活随笔)",
+        date: "归档日期，格式 YYYY-MM-DD",
+        title: "文章标题",
+        tags: "标签数组，用于 ⌘K 全局检索",
+        images: "可选。{src, caption} 数组，src 写相对路径如 assets/logs/xxx.jpg；caption 格式：前缀 // 序号 · 简短说明，前缀 doc=FIG、rip=RIP、log=NOTE，序号单篇内两位补零递增，说明 4~10 字不加句号",
+        rip: "可选，仅 type 为 rip 时填写：{ period, stack, status, reason }",
+        body: "正文。支持极简写法：空行分段、## 小标题、> 引用框、``` 代码块、`行内代码`、**加粗**"
+      }
+    };
+
+    let metaHeader = { ...FALLBACK_META };
+    let items = [];
+    let dataSourceLabel = "archive-data.js";
+    let currentIdx = 0;
+    let bodyMode = "visual";
+    let visualBlocks = [];
+    let editingBlockIdx = -1;
+    let editingBlockType = "paragraph";
+
+    // 仓库相对路径 → 预览地址（来自本地文件夹的 objectURL，或上传压缩后的 dataUrl）
+    let localImageMap = {};
+
+    // 分区元数据：切分区时按这里联动默认值
+    const TYPE_META = {
+      log: { label: "生活随笔", prefix: "log", tag: "随笔", title: "新的随笔草稿", comment: "【新建随笔】在编辑器中填写后导出" },
+      doc: { label: "技术文档", prefix: "doc", tag: "技术文档", title: "新的技术文档", comment: "【新建技术文档】在编辑器中填写后导出" },
+      rip: { label: "项目废案", prefix: "rip", tag: "废案", title: "新的项目废案", comment: "【新建项目废案】在编辑器中填写后导出" }
+    };
+
+    function typeMeta(t) {
+      return TYPE_META[t] || TYPE_META.log;
+    }
+
+    // 该分区下一个可用编号；excludeIdx 用于改类型时排除自己，避免把自己算成占用
+    function nextAutoId(type, excludeIdx) {
+      const meta = typeMeta(type);
+      const re = new RegExp("^" + meta.prefix + "-(\\d+)$", "i");
+      let max = 0;
+      items.forEach((it, i) => {
+        if (i === excludeIdx) return;
+        const m = String(it.id || "").match(re);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+      return meta.prefix + "-" + String(max + 1).padStart(2, "0");
+    }
+
+    function padNum(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    // 该分区编号的缺口（历史上删过条目会留空号），返回如 "07–10" 这样的短描述
+    function idGaps(type, excludeIdx) {
+      const meta = typeMeta(type);
+      const re = new RegExp("^" + meta.prefix + "-(\\d+)$", "i");
+      const nums = [];
+      items.forEach((it, i) => {
+        if (i === excludeIdx) return;
+        const m = String(it.id || "").match(re);
+        if (m) nums.push(parseInt(m[1], 10));
+      });
+      if (!nums.length) return "";
+      const max = Math.max(...nums);
+      const have = new Set(nums);
+      const missing = [];
+      for (let n = 1; n < max; n++) if (!have.has(n)) missing.push(n);
+      if (!missing.length) return "";
+      // 连续缺口合并成区间，最多列两段
+      const ranges = [];
+      let start = missing[0], prev = missing[0];
+      for (let k = 1; k < missing.length; k++) {
+        if (missing[k] === prev + 1) { prev = missing[k]; continue; }
+        ranges.push([start, prev]); start = prev = missing[k];
+      }
+      ranges.push([start, prev]);
+      const text = ranges.slice(0, 2).map(([a, b]) => (a === b ? padNum(a) : padNum(a) + "–" + padNum(b))).join("、");
+      return "缺 " + text + (ranges.length > 2 ? " 等" : "");
+    }
+
+    // ID 输入框下方：这个分区排到多少了
+    function updateIdHint() {
+      const el = document.getElementById("idHint");
+      if (!el) return;
+      const type = document.getElementById("fType").value;
+      const meta = typeMeta(type);
+      const re = new RegExp("^" + meta.prefix + "-(\\d+)$", "i");
+      let max = 0, count = 0;
+      items.forEach((it, i) => {
+        if (i === currentIdx || it.type !== type) return;
+        count += 1;
+        const m = String(it.id || "").match(re);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+      // 缺口按全分区算（含本篇），避免把本篇自己占用的号误报成空号
+      const gaps = idGaps(type, -1);
+      el.textContent = count
+        ? `同分区（不含本篇）${count} 篇，最大 ${meta.prefix}-${padNum(max)}${gaps ? "，" + gaps : ""} · 下一个 ${nextAutoId(type, currentIdx)}`
+        : `${meta.label}暂无其他归档 · 下一个 ${nextAutoId(type, currentIdx)}`;
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function folderByType(type) {
+      return type === "doc" ? "assets/docs" : type === "rip" ? "assets/rip" : "assets/logs";
+    }
+
+    // 注脚命名规范：FIG/RIP/NOTE // NN · 简短说明（4~10 字，单篇内序号递增）
+    function captionPrefix(type) {
+      return type === "rip" ? "RIP" : type === "log" ? "NOTE" : "FIG";
+    }
+    function defaultCaption(type, i) {
+      return `${captionPrefix(type)} // ${String(i + 1).padStart(2, "0")}`;
+    }
+    function normalizeCaptions(item) {
+      (item.images || []).forEach((img, i) => {
+        const src = typeof img === "string" ? img : img.src;
+        const old = typeof img === "string" ? "" : (img.caption || "");
+        const desc = old.replace(/^(FIG|RIP|NOTE)\s*\/\/\s*\d+\s*·\s*/, "").trim();
+        item.images[i] = { src, caption: `${defaultCaption(item.type, i)}${desc ? ` · ${desc}` : ""}` };
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function formatInline(text) {
+      return escapeHtml(text).split(/(`[^`]+`)/g).map((part) =>
+        part.length > 2 && part.startsWith("`") && part.endsWith("`")
+          ? `<code>${part.slice(1, -1)}</code>`
+          : part.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      ).join("");
+    }
+
+    // 逐行解析：代码围栏会把围栏内的所有内容（含空行）一并吞下，
+    // 直到遇到闭合围栏，这样 ## 小标题后面紧跟的代码块也能正常解析。
+    function parseBodyToBlocks(body) {
+      const lines = String(body || "").replace(/\r\n/g, "\n").split("\n");
+      const result = [];
+      let para = [];
+      let quote = [];
+      const flushPara = () => {
+        const t = para.join("\n").trim();
+        if (t) result.push({ type: "paragraph", content: t });
+        para = [];
+      };
+      const flushQuote = () => {
+        if (quote.length) result.push({ type: "quote", content: quote.join("\n") });
+        quote = [];
+      };
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.trimStart().startsWith("```")) {
+          flushPara(); flushQuote();
+          const lang = line.trimStart().slice(3).trim();
+          const codeLines = [];
+          i++;
+          while (i < lines.length && lines[i].trim() !== "```") { codeLines.push(lines[i]); i++; }
+          result.push({ type: "code", lang, content: codeLines.join("\n") });
+        } else if (line.startsWith("## ")) {
+          flushPara(); flushQuote();
+          result.push({ type: "heading", content: line.slice(3).trim() });
+        } else if (line.startsWith("> ") || line === ">") {
+          flushPara();
+          quote.push(line.replace(/^>\s?/, ""));
+        } else if (!line.trim()) {
+          flushPara(); flushQuote();
+        } else {
+          flushQuote();
+          para.push(line);
+        }
+      }
+      flushPara(); flushQuote();
+      return result;
+    }
+
+    function blocksToBody(blocks) {
+      return blocks.map((blk) => {
+        if (blk.type === "heading") return `## ${blk.content.trim()}`;
+        if (blk.type === "quote") return blk.content.split("\n").map((l) => `> ${l}`).join("\n");
+        if (blk.type === "code") return `\`\`\`${blk.lang || ""}\n${blk.content}\n\`\`\``;
+        return blk.content.trim();
+      }).filter(Boolean).join("\n\n");
+    }
+
+    function setBodyMode(mode) {
+      if (mode === bodyMode) return;
+      if (mode === "visual") {
+        visualBlocks = parseBodyToBlocks(document.getElementById("fBody").value);
+        renderVisualBlocks();
+      } else {
+        document.getElementById("fBody").value = blocksToBody(visualBlocks);
+      }
+      bodyMode = mode;
+      document.getElementById("visualBodyWrap").style.display = mode === "visual" ? "block" : "none";
+      document.getElementById("codeBodyWrap").style.display = mode === "code" ? "block" : "none";
+      document.getElementById("bodyModeVisualBtn").classList.toggle("primary", mode === "visual");
+      document.getElementById("bodyModeCodeBtn").classList.toggle("primary", mode === "code");
+    }
+
+    function renderVisualBlocks() {
+      const box = document.getElementById("visualBlocks");
+      if (!visualBlocks.length) {
+        box.innerHTML = `<div class="block-empty">暂无内容块，点击下方按钮添加段落、小标题、引用框或代码块</div>`;
+        return;
+      }
+      const labelMap = { paragraph: "段落", heading: "小标题", quote: "引用框", code: "代码块" };
+      box.innerHTML = visualBlocks.map((blk, i) => {
+        const cls = blk.type === "heading" ? "is-heading" : blk.type === "quote" ? "is-quote" : blk.type === "code" ? "is-code" : "";
+        const tagText = blk.type === "code" && blk.lang ? `代码块 · ${blk.lang}` : labelMap[blk.type];
+        return `
+          <div class="block-card">
+            <div class="block-head">
+              <span class="block-tag">${escapeHtml(tagText)}</span>
+              <div class="block-actions">
+                <button class="btn sm" type="button" onclick="moveBlock(${i}, -1)" ${i === 0 ? "disabled" : ""}>↑</button>
+                <button class="btn sm" type="button" onclick="moveBlock(${i}, 1)" ${i === visualBlocks.length - 1 ? "disabled" : ""}>↓</button>
+                <button class="btn sm" type="button" onclick="editBlock(${i})">编辑</button>
+                <button class="btn sm danger" type="button" onclick="deleteBlock(${i})">删除</button>
+              </div>
+            </div>
+            <div class="block-content ${cls}">${escapeHtml(blk.content)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openBlockModal(type, idx = -1) {
+      editingBlockType = type;
+      editingBlockIdx = idx;
+      const titleMap = { paragraph: "段落", heading: "小标题", quote: "引用框", code: "代码块" };
+      document.getElementById("blockModalTitle").textContent = (idx >= 0 ? "编辑" : "添加") + titleMap[type];
+      document.getElementById("modalLangWrap").style.display = type === "code" ? "flex" : "none";
+      const existing = idx >= 0 ? visualBlocks[idx] : { content: "", lang: "" };
+      document.getElementById("modalLang").value = existing.lang || "";
+      const ta = document.getElementById("modalContent");
+      ta.value = existing.content || "";
+      ta.rows = type === "heading" ? 2 : type === "code" ? 8 : 5;
+      document.getElementById("blockModal").classList.add("open");
+      setTimeout(() => ta.focus(), 40);
+    }
+
+    function closeBlockModal() {
+      document.getElementById("blockModal").classList.remove("open");
+    }
+
+    function saveBlockModal() {
+      const content = document.getElementById("modalContent").value;
+      if (!content.trim()) return alert("内容不能为空");
+      const lang = document.getElementById("modalLang").value.trim();
+      const blk = editingBlockType === "code" ? { type: "code", lang, content } : { type: editingBlockType, content: content.trim() };
+      if (editingBlockIdx >= 0) visualBlocks[editingBlockIdx] = blk;
+      else visualBlocks.push(blk);
+      document.getElementById("fBody").value = blocksToBody(visualBlocks);
+      renderVisualBlocks();
+      syncFormToItem();
+      closeBlockModal();
+    }
+
+    function editBlock(i) {
+      openBlockModal(visualBlocks[i].type, i);
+    }
+
+    function moveBlock(i, dir) {
+      const j = i + dir;
+      if (j < 0 || j >= visualBlocks.length) return;
+      [visualBlocks[i], visualBlocks[j]] = [visualBlocks[j], visualBlocks[i]];
+      document.getElementById("fBody").value = blocksToBody(visualBlocks);
+      renderVisualBlocks();
+      syncFormToItem();
+    }
+
+    function deleteBlock(i) {
+      visualBlocks.splice(i, 1);
+      document.getElementById("fBody").value = blocksToBody(visualBlocks);
+      renderVisualBlocks();
+      syncFormToItem();
+    }
+
+    function renderBodyPreview(body) {
+      const blocks = parseBodyToBlocks(body);
+      return blocks.map((b) => {
+        if (b.type === "code") return `<pre><code>${escapeHtml(b.content)}</code></pre>`;
+        if (b.type === "heading") return `<h2>${escapeHtml(b.content)}</h2>`;
+        if (b.type === "quote") return `<blockquote>${formatInline(b.content).replace(/\n/g, "<br>")}</blockquote>`;
+        return `<p>${formatInline(b.content).replace(/\n/g, "<br>")}</p>`;
+      }).join("\n");
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ metaHeader, items, currentIdx, savedAt: Date.now(), source: dataSourceLabel }));
+        document.getElementById("statusToast").textContent =
+          `草稿已自动暂存 · ${new Date().toLocaleTimeString()}（来源：${dataSourceLabel}）`;
+      } catch {}
+    }
+
+    function confirmDiscardDraft(action) {
+      if (!localStorage.getItem(DRAFT_KEY)) return true;
+      return confirm(`${action}将放弃本地浏览器里暂存的草稿，确定继续吗？`);
+    }
+
+    function syncFormToItem() {
+      const item = items[currentIdx];
+      if (!item) return;
+      item.type = document.getElementById("fType").value;
+      item.date = document.getElementById("fDate").value || todayStr();
+      item.id = document.getElementById("fId").value.trim() || nextAutoId(item.type, currentIdx);
+      item.tags = document.getElementById("fTags").value.split(",").map((s) => s.trim()).filter(Boolean);
+      item.title = document.getElementById("fTitle").value.trim() || "未命名归档";
+      item._comment = document.getElementById("fComment").value.trim();
+      item.body = bodyMode === "visual" ? blocksToBody(visualBlocks) : document.getElementById("fBody").value;
+
+      if (item.type === "rip") {
+        item.rip = {
+          period: document.getElementById("fRipPeriod").value.trim(),
+          stack: document.getElementById("fRipStack").value.trim(),
+          status: document.getElementById("fRipStatus").value.trim() || "PAUSED",
+          reason: document.getElementById("fRipReason").value.trim()
+        };
+      } else {
+        delete item.rip;
+      }
+      renderList();
+      saveDraft();
+    }
+
+    function loadItemToForm(idx) {
+      currentIdx = idx;
+      const item = items[idx];
+      if (!item) return;
+      document.getElementById("fType").value = item.type || "log";
+      document.getElementById("fDate").value = item.date || todayStr();
+      document.getElementById("fId").value = item.id || "";
+      document.getElementById("fTags").value = (item.tags || []).join(", ");
+      document.getElementById("fTitle").value = item.title || "";
+      document.getElementById("fComment").value = item._comment || "";
+      document.getElementById("fBody").value = item.body || "";
+      visualBlocks = parseBodyToBlocks(item.body || "");
+      renderVisualBlocks();
+
+      const rip = item.rip || {};
+      document.getElementById("fRipPeriod").value = rip.period || "";
+      document.getElementById("fRipStack").value = rip.stack || "";
+      document.getElementById("fRipStatus").value = rip.status || "PAUSED";
+      document.getElementById("fRipReason").value = rip.reason || "";
+
+      onTypeChange(false);
+      renderImages();
+      renderList();
+      updateIdHint();
+    }
+
+    function onTypeChange(shouldSync = true) {
+      const t = document.getElementById("fType").value;
+      document.getElementById("ripBox").classList.toggle("show", t === "rip");
+      const item = items[currentIdx];
+      if (item && shouldSync) {
+        const meta = typeMeta(t);
+        const oldMeta = typeMeta(item.type);
+        const idEl = document.getElementById("fId");
+        const tagsEl = document.getElementById("fTags");
+        const titleEl = document.getElementById("fTitle");
+        const cmtEl = document.getElementById("fComment");
+
+        // ID：空着、或还是系统自动给的那一串 → 换成新分区的下一个编号
+        const idVal = idEl.value.trim();
+        if (!idVal || idVal === String(item.id || "")) idEl.value = nextAutoId(t, currentIdx);
+        // 标签、标题、注释：只有还是旧分区的默认值时才跟着换，手写过的保留
+        if (!tagsEl.value.trim() || tagsEl.value.trim() === oldMeta.tag) tagsEl.value = meta.tag;
+        const titleVal = titleEl.value.trim();
+        if (!titleVal || titleVal === oldMeta.title || titleVal === "未命名归档") titleEl.value = meta.title;
+        const cmtVal = cmtEl.value.trim();
+        if (!cmtVal || cmtVal === oldMeta.comment || /^【新建.+】在编辑器中填写后导出$/.test(cmtVal)) cmtEl.value = meta.comment;
+      }
+      if (shouldSync) {
+        syncFormToItem();
+        const cur = items[currentIdx];
+        if (cur) { normalizeCaptions(cur); renderImages(); saveDraft(); }
+      }
+      updateIdHint();
+    }
+
+    function renderList() {
+      document.getElementById("countAll").textContent = items.length;
+      const badgeMap = { doc: "[DOC]", rip: "[RIP]", log: "[LOG]" };
+      document.getElementById("itemList").innerHTML = items.map((it, i) => `
+        <div class="item-row ${i === currentIdx ? "active" : ""}" onclick="loadItemToForm(${i})">
+          <div class="item-meta"><span>${badgeMap[it.type] || "[LOG]"} · ${it.id || ""}</span><span>${it.date || ""}</span></div>
+          <div class="item-title">${escapeHtml(it.title || "未命名归档")}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderImages() {
+      const item = items[currentIdx];
+      const imgs = item?.images || [];
+      const box = document.getElementById("imgCards");
+      box.innerHTML = imgs.map((img, i) => {
+        const src = typeof img === "string" ? img : img.src;
+        const caption = typeof img === "string" ? defaultCaption(item.type, i) : (img.caption || defaultCaption(item.type, i));
+        const local = localImageMap[src];
+        const previewSrc = local ? local.previewUrl : src;
+        const fileName = src.split("/").pop();
+        return `
+          <div class="img-card">
+            <img src="${previewSrc}" alt="${escapeHtml(caption)}" />
+            <div class="img-name">${escapeHtml(src)}</div>
+            <input type="text" value="${escapeHtml(caption)}" placeholder="图片注脚，如 ${captionPrefix(item.type)} // 01 · 简短说明" onchange="updateCaption(${i}, this.value)" />
+            <div class="img-actions">
+              ${local && local.downloadable ? `<button class="btn sm" type="button" onclick="downloadRenamedImage('${src}')">下载 ${escapeHtml(fileName)}</button>` : ""}
+              <button class="btn sm danger" type="button" onclick="removeImage(${i})">移除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCaption(i, val) {
+      const item = items[currentIdx];
+      const cur = item.images[i];
+      const src = typeof cur === "string" ? cur : cur.src;
+      item.images[i] = { src, caption: val };
+      saveDraft();
+    }
+
+    function removeImage(i) {
+      const item = items[currentIdx];
+      const cur = item.images[i];
+      const src = typeof cur === "string" ? cur : cur.src;
+      delete localImageMap[src];
+      item.images.splice(i, 1);
+      normalizeCaptions(item);
+      renderImages();
+      saveDraft();
+    }
+
+    function compressImageToJpeg(file, maxWidth) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.86));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("imgInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      syncFormToItem();
+      const item = items[currentIdx];
+      item.images = item.images || [];
+      const maxWidth = Number(document.getElementById("maxImgWidth").value) || 1200;
+      const folder = folderByType(item.type);
+      const safeId = (item.id || "item").replace(/[^a-zA-Z0-9_-]/g, "");
+      const dateStr = item.date || todayStr();
+
+      for (const file of files) {
+        const seq = item.images.length + 1;
+        const renamed = `${dateStr}-${safeId}-${seq}.jpg`;
+        const repoPath = `${folder}/${renamed}`;
+        const dataUrl = await compressImageToJpeg(file, maxWidth);
+        localImageMap[repoPath] = { previewUrl: dataUrl, fileName: renamed, folder, downloadable: true };
+        item.images.push({ src: repoPath, caption: `${defaultCaption(item.type, seq - 1)} · 待填写说明` });
+      }
+      e.target.value = "";
+      renderImages();
+      saveDraft();
+      document.getElementById("uploadGuide").innerHTML =
+        `已生成重命名图片！导出 <code>archive-data.js</code> 后，请将下载的图片上传到 <code>${folder}/</code> 目录。`;
+    });
+
+    function downloadRenamedImage(repoPath) {
+      const info = localImageMap[repoPath];
+      if (!info || !info.downloadable) return;
+      const a = document.createElement("a");
+      a.href = info.previewUrl;
+      a.download = info.fileName;
+      a.click();
+    }
+
+    document.getElementById("folderInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let dataJsFile = null;
+      let legacyJsonFile = null;
+      let mappedImgs = 0;
+
+      for (const file of files) {
+        const rel = file.webkitRelativePath || file.name;
+        const parts = rel.split("/");
+        const innerPath = parts.length > 1 ? parts.slice(1).join("/") : rel;
+
+        if (innerPath === "archive-data.js") {
+          dataJsFile = file;
+        } else if (innerPath === "archive.json") {
+          legacyJsonFile = file;
+        } else if (innerPath.startsWith("assets/") && /\.(png|jpe?g|webp|gif|svg)$/i.test(innerPath)) {
+          localImageMap[innerPath] = {
+            previewUrl: URL.createObjectURL(file),
+            fileName: file.name,
+            folder: innerPath.split("/").slice(0, -1).join("/"),
+            downloadable: false
+          };
+          mappedImgs++;
+        }
+      }
+
+      const dataFile = dataJsFile || legacyJsonFile;
+      if (dataFile) {
+        if (!confirmDiscardDraft("加载本地文件夹")) { e.target.value = ""; return; }
+        const text = await dataFile.text();
+        try {
+          applyJsonData(parseArchiveScriptOrJson(text), dataFile.name);
+          localStorage.removeItem(DRAFT_KEY);
+          document.getElementById("uploadGuide").innerHTML =
+            `已加载本地文件夹：<code>${dataFile.name}</code> 与 <strong>${mappedImgs}</strong> 张 <code>assets/</code> 图片已映射至预览。`;
+          alert(`加载成功！读取到 ${dataFile.name} 及 ${mappedImgs} 张本地图片。`);
+        } catch (err) {
+          alert(dataFile.name + " 解析失败：" + err.message);
+        }
+      } else {
+        alert(`未在该文件夹下找到 archive-data.js，但已映射 ${mappedImgs} 张图片。`);
+      }
+      e.target.value = "";
+    });
+
+    function createNewItem() {
+      syncFormToItem();
+      // 沿用当前正在编辑的分区，空列表时退回随笔
+      const type = document.getElementById("fType").value || "log";
+      const meta = typeMeta(type);
+      const newItem = {
+        _comment: meta.comment,
+        id: nextAutoId(type, -1),
+        type,
+        date: todayStr(),
+        title: meta.title,
+        tags: [meta.tag],
+        images: [],
+        body: ""
+      };
+      items.unshift(newItem);
+      loadItemToForm(0);
+      saveDraft();
+      updateIdHint();
+    }
+
+    function deleteCurrentItem() {
+      if (items.length <= 1) return alert("至少保留一条归档记录。");
+      if (!confirm("确定删除当前归档吗？")) return;
+      items.splice(currentIdx, 1);
+      loadItemToForm(Math.max(0, currentIdx - 1));
+      saveDraft();
+    }
+
+    function insertSnippet(snippet) {
+      const ta = document.getElementById("fBody");
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+      ta.focus();
+      syncFormToItem();
+    }
+
+    function switchTab(tab) {
+      syncFormToItem();
+      const isEdit = tab === "edit";
+      document.getElementById("editView").style.display = isEdit ? "block" : "none";
+      document.getElementById("previewView").style.display = isEdit ? "none" : "block";
+      document.getElementById("tabEdit").classList.toggle("primary", isEdit);
+      document.getElementById("tabPreview").classList.toggle("primary", !isEdit);
+      if (!isEdit) renderPreview();
+    }
+
+    function renderPreview() {
+      const item = items[currentIdx];
+      const box = document.getElementById("previewBox");
+      box.classList.toggle("essay-mode", item.type === "log");
+      const imgs = (item.images || []).map((img, i) => {
+        const src = typeof img === "string" ? img : img.src;
+        const cap = typeof img === "string" ? defaultCaption(item.type, i) : (img.caption || defaultCaption(item.type, i));
+        const pSrc = localImageMap[src]?.previewUrl || src;
+        return `<figure class="${item.type === "rip" ? "is-rip" : ""}"><img src="${pSrc}" alt="${escapeHtml(cap)}" /><figcaption>${escapeHtml(cap)}</figcaption></figure>`;
+      }).join("");
+      box.innerHTML = `
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--fg-muted);margin-bottom:10px;">[${item.type.toUpperCase()}] · ${item.date || ""}</div>
+        <h1>${escapeHtml(item.title || "未命名归档")}</h1>
+        ${imgs}
+        ${renderBodyPreview(item.body || "")}
+      `;
+    }
+
+    function parseArchiveScriptOrJson(text) {
+      const trimmed = String(text || "").replace(/^\uFEFF/, "").trim();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) return JSON.parse(trimmed);
+      const m = trimmed.match(/^(?:\/\/[^\n]*\n\s*)*window\.ARCHIVE_DATA_RAW\s*=\s*([\s\S]*?)\s*;?\s*$/);
+      if (!m) throw new Error("不是 archive-data.js 数据格式");
+      return JSON.parse(m[1]);
+    }
+
+    function exportArchiveData() {
+      syncFormToItem();
+      const payload = { ...metaHeader, items };
+      const content = "window.ARCHIVE_DATA_RAW = " + JSON.stringify(payload, null, 2) + ";\n";
+      const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "archive-data.js";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function applyJsonData(parsed, sourceLabel = "导入的数据文件") {
+      if (Array.isArray(parsed)) {
+        items = parsed;
+      } else {
+        metaHeader = {
+          _说明: parsed._说明 || FALLBACK_META._说明,
+          _字段说明: parsed._字段说明 || FALLBACK_META._字段说明
+        };
+        items = Array.isArray(parsed.items) ? parsed.items : [];
+      }
+      dataSourceLabel = sourceLabel;
+      if (!items.length) createNewItem();
+      loadItemToForm(0);
+      document.getElementById("statusToast").textContent = `当前数据来源：${dataSourceLabel}（共 ${items.length} 篇）`;
+    }
+
+    document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (gbDraftSavedAt && !confirm("导入会覆盖当前本地草稿，继续吗？")) { e.target.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!confirmDiscardDraft("加载数据文件")) return;
+        try {
+          applyJsonData(parseArchiveScriptOrJson(reader.result), file.name);
+          localStorage.removeItem(DRAFT_KEY);
+          alert("已成功加载 " + file.name);
+        } catch (err) {
+          alert("数据文件解析失败：" + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    async function loadFromServer() {
+      if (!confirmDiscardDraft("重载 archive-data.js")) return;
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        try {
+          const res = await fetch(`./archive-data.js?v=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const parsed = parseArchiveScriptOrJson(await res.text());
+          window.ARCHIVE_DATA_RAW = parsed;
+          applyJsonData(parsed, "archive-data.js（服务器最新）");
+          localStorage.removeItem(DRAFT_KEY);
+          alert("已从同目录拉取最新的 archive-data.js");
+          return;
+        } catch (err) {
+          alert("未能拉取最新的 archive-data.js：" + err.message);
+          return;
+        }
+      }
+      if (window.ARCHIVE_DATA_RAW) {
+        applyJsonData(window.ARCHIVE_DATA_RAW, "archive-data.js（页面打开时）");
+        localStorage.removeItem(DRAFT_KEY);
+        alert("已回到页面打开时读取的 archive-data.js。离线双击时若数据文件刚被覆盖，请刷新页面再重载。");
+        return;
+      }
+      alert("未能读取 archive-data.js（请点左上角「打开本地文件夹」或「加载 archive-data.js」）。");
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+    }
+
+    ["fType", "fDate", "fId", "fTags", "fTitle", "fComment", "fBody", "fRipPeriod", "fRipStack", "fRipStatus", "fRipReason"]
+      .forEach((id) => document.getElementById(id).addEventListener("input", syncFormToItem));
+
+    (function init() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch {}
+      if (saved && Array.isArray(saved.items) && saved.items.length) {
+        metaHeader = saved.metaHeader || FALLBACK_META;
+        items = saved.items;
+        const when = saved.savedAt ? new Date(saved.savedAt).toLocaleString() : "时间未知";
+        dataSourceLabel = `本地草稿（${when}）`;
+        loadItemToForm(Math.min(saved.currentIdx || 0, items.length - 1));
+        document.getElementById("statusToast").textContent =
+          `已恢复本地草稿 · ${when}（共 ${items.length} 篇）；点「重载 archive-data.js」可放弃草稿回到数据文件`;
+        return;
+      }
+      const raw = window.ARCHIVE_DATA_RAW;
+      const rawItems = Array.isArray(raw) ? raw : raw?.items;
+      if (Array.isArray(rawItems) && rawItems.length) {
+        applyJsonData(raw, "archive-data.js");
+        return;
+      }
+      items = [];
+      metaHeader = { ...FALLBACK_META };
+      createNewItem();
+      dataSourceLabel = "新建草稿（未读取到数据文件）";
+      document.getElementById("statusToast").textContent =
+        "未读取到 archive-data.js，已新建草稿；可点「打开本地文件夹」或「加载 archive-data.js」载入数据";
+    })();
+  
+    // === 留言板可视化编辑器（guestbook-data.js） ===
+    const GB_DRAFT_KEY = "archive-guestbook-draft-v2";
+    let gbItems = [];
+    let gbEditIdx = -1;
+    let gbLoaded = false;
+    let gbDraftSavedAt = null;
+
+    function gbFileItems() {
+      return Array.isArray(window.GUESTBOOK_DATA) ? window.GUESTBOOK_DATA.map((x) => ({ ...x })) : [];
+    }
+    function updateGbSourceLabel() {
+      const el = document.getElementById("gbSourceLabel");
+      const btn = document.getElementById("gbDiscardDraftBtn");
+      if (!el) return;
+      if (gbDraftSavedAt) {
+        el.textContent = `数据来源：本地草稿（${gbDraftSavedAt} 保存，导出覆盖 guestbook-data.js 后生效）`;
+        if (btn) btn.style.display = "";
+      } else {
+        el.textContent = "数据来源：guestbook-data.js";
+        if (btn) btn.style.display = "none";
+      }
+    }
+    function initGbData() {
+      gbItems = gbFileItems();
+      gbDraftSavedAt = null;
+      try {
+        const draft = JSON.parse(localStorage.getItem(GB_DRAFT_KEY) || "null");
+        if (draft && Array.isArray(draft.items) &&
+            JSON.stringify(draft.items) !== JSON.stringify(gbItems)) {
+          gbItems = draft.items;
+          gbDraftSavedAt = draft.savedAt || "未知时间";
+        }
+      } catch {}
+      gbLoaded = true;
+      updateGbSourceLabel();
+    }
+    function persistGbDraft() {
+      gbDraftSavedAt = new Date().toLocaleString("zh-CN", { hour12: false });
+      try { localStorage.setItem(GB_DRAFT_KEY, JSON.stringify({ savedAt: gbDraftSavedAt, items: gbItems })); } catch {}
+      updateGbSourceLabel();
+    }
+    function discardGbDraft() {
+      if (!confirm("放弃本地留言草稿，回到 guestbook-data.js 的内容吗？")) return;
+      try { localStorage.removeItem(GB_DRAFT_KEY); } catch {}
+      gbItems = gbFileItems();
+      gbDraftSavedAt = null;
+      gbEditIdx = -1;
+      updateGbSourceLabel();
+      renderGbEdList();
+      resetGbForm();
+    }
+    function nextGbId() {
+      const nums = gbItems.map((x) => parseInt(String(x.id || "").replace(/\D/g, ""), 10)).filter((n) => !isNaN(n));
+      const next = (nums.length ? Math.max(...nums) : 0) + 1;
+      return `MSG-${String(next).padStart(3, "0")}`;
+    }
+    function openGbEditor() {
+      if (!gbLoaded) initGbData();
+      renderGbEdList();
+      if (gbEditIdx === -1 && !document.getElementById("gbEdMessage").value) resetGbForm();
+      const modal = document.getElementById("gbEditorModal");
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";   // 锁背景，避免弹窗被甩出视口
+      // 兜底：部分手机浏览器/内置 WebView 会把 fixed 降级成文档流定位。
+      // 先量一下真实位置，只有确实不在视口里才滚动，避免正常情况把背景带偏
+      requestAnimationFrame(() => {
+        const rect = modal.getBoundingClientRect();
+        if (rect.top < 0 || rect.top > window.innerHeight * 0.4) {
+          modal.scrollIntoView({ block: "start" });
+        }
+      });
+    }
+    function closeGbEditor() {
+      document.getElementById("gbEditorModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    function resetGbForm() {
+      gbEditIdx = -1;
+      document.getElementById("gbFormTitle").textContent = "新增一条留言回执";
+      document.getElementById("gbEdId").value = nextGbId();
+      document.getElementById("gbEdDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("gbEdAuthor").value = "";
+      document.getElementById("gbEdMessage").value = "";
+      document.getElementById("gbEdReply").value = "";
+    }
+    function editGbEntry(idx) {
+      const item = gbItems[idx];
+      if (!item) return;
+      gbEditIdx = idx;
+      document.getElementById("gbFormTitle").textContent = `编辑留言：${item.id || ""}`;
+      document.getElementById("gbEdId").value = item.id || "";
+      document.getElementById("gbEdDate").value = item.date || "";
+      document.getElementById("gbEdAuthor").value = item.author || "";
+      document.getElementById("gbEdMessage").value = item.message || "";
+      document.getElementById("gbEdReply").value = item.reply || "";
+    }
+    function deleteGbEntry(idx) {
+      if (!confirm("确定删除这条留言吗？")) return;
+      gbItems.splice(idx, 1);
+      persistGbDraft();
+      renderGbEdList();
+      if (gbEditIdx === idx) resetGbForm();
+    }
+    function saveGbEntry() {
+      const msg = document.getElementById("gbEdMessage").value.trim();
+      if (!msg) { alert("请先填写留言正文"); return; }
+      const entry = {
+        id: document.getElementById("gbEdId").value.trim() || nextGbId(),
+        date: document.getElementById("gbEdDate").value || new Date().toISOString().slice(0, 10),
+        author: document.getElementById("gbEdAuthor").value.trim() || "匿名访客",
+        message: msg,
+        reply: document.getElementById("gbEdReply").value.trim()
+      };
+      if (gbEditIdx >= 0 && gbItems[gbEditIdx]) gbItems[gbEditIdx] = entry;
+      else gbItems.unshift(entry);
+      persistGbDraft();
+      renderGbEdList();
+      resetGbForm();
+    }
+    function escGb(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function renderGbEdList() {
+      const el = document.getElementById("gbEdList");
+      const countEl = document.getElementById("gbEdCount");
+      if (countEl) countEl.textContent = String(gbItems.length);
+      if (!gbItems.length) {
+        el.innerHTML = `<div style="padding:18px; border:1px dashed #333; text-align:center; font-size:12px; color:#777;">暂无留言记录，在左侧填写后点「保存到列表」。</div>`;
+        return;
+      }
+      el.innerHTML = gbItems.map((m, idx) => `
+        <div class="gb-ed-card">
+          <div class="gb-ed-meta">
+            <span><strong style="color:#f5f5f5;">[${escGb(m.id || "MSG")}]</strong> AUTHOR: ${escGb(m.author || "匿名访客")} · ${escGb(m.date || "")}</span>
+            <span class="gb-ed-actions">
+              <button class="btn sm" type="button" onclick="editGbEntry(${idx})">编辑</button>
+              <button class="btn sm" type="button" onclick="deleteGbEntry(${idx})">删除</button>
+            </span>
+          </div>
+          <div class="gb-ed-msg">${escGb(m.message || "")}</div>
+          ${m.reply ? `<div class="gb-ed-reply">└ 0x00 // ${escGb(m.reply)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+    function buildGbFileContent() {
+      return "// 独立留言数据文件：收到邮件并筛选后，可通过 editor.html 的「信号回执」面板可视化编辑并导出覆盖本文件。\n" +
+             "window.GUESTBOOK_DATA = " + JSON.stringify(gbItems, null, 2) + ";\n";
+    }
+    function exportGbData() {
+      const blob = new Blob([buildGbFileContent()], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "guestbook-data.js";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+    function copyGbJs() {
+      const text = buildGbFileContent();
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert("已复制 guestbook-data.js 内容"));
+      } else {
+        prompt("复制以下代码", text);
+      }
+    }
+    function importGbFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (gbDraftSavedAt && !confirm("导入会覆盖当前本地草稿，继续吗？")) { e.target.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const raw = String(reader.result || "").trim();
+          const m = raw.match(/window\.GUESTBOOK_DATA\s*=\s*([\s\S]*?)\s*;?\s*$/);
+          const jsonStr = m ? m[1] : raw;
+          const parsed = JSON.parse(jsonStr);
+          if (!Array.isArray(parsed)) throw new Error("格式不是数组");
+          gbItems = parsed;
+          persistGbDraft();
+          renderGbEdList();
+          alert(`已导入 ${gbItems.length} 条留言`);
+        } catch (err) {
+          alert("导入失败：" + err.message);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+    initGbData();
+
+    // Esc 关闭回执弹窗（与关闭按钮同一出口，顺带恢复背景滚动）
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const modal = document.getElementById("gbEditorModal");
+      if (modal && modal.classList.contains("open")) closeGbEditor();
+    });
+
+  </script>
+
+  <div class="gb-modal-backdrop" id="gbEditorModal" onclick="if(event.target===this) closeGbEditor()">
+    <div class="gb-modal">
+      <div class="gb-modal-head">
+        <span>[MSG] 信号回执编辑器 · guestbook-data.js</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" type="button" onclick="resetGbForm()">+ 新增留言</button>
+          <button class="btn" type="button" onclick="closeGbEditor()">关闭</button>
+        </div>
+      </div>
+      <div class="gb-source" style="margin:14px 18px 0;"><span id="gbSourceLabel">数据来源：guestbook-data.js</span><button class="btn sm" type="button" id="gbDiscardDraftBtn" onclick="discardGbDraft()" style="display:none;">放弃本地草稿</button></div>
+      <div class="gb-modal-body">
+        <div class="gb-panel">
+          <div style="font-family:ui-monospace,monospace; font-size:11px; color:#888;" id="gbFormTitle">新增一条留言回执</div>
+          <div class="gb-row">
+            <div class="gb-field">
+              <label>编号 ID</label>
+              <input id="gbEdId" type="text" placeholder="MSG-002" />
+            </div>
+            <div class="gb-field">
+              <label>日期 Date</label>
+              <input id="gbEdDate" type="date" />
+            </div>
+          </div>
+          <div class="gb-field">
+            <label>昵称 Author（留空默认「匿名访客」）</label>
+            <input id="gbEdAuthor" type="text" placeholder="匿名访客" />
+          </div>
+          <div class="gb-field">
+            <label>留言正文 Message</label>
+            <textarea id="gbEdMessage" placeholder="粘贴筛选后的邮件留言正文..."></textarea>
+          </div>
+          <div class="gb-field">
+            <label>站长回复 Reply（可选，留空不显示）</label>
+            <textarea id="gbEdReply" placeholder="例如：感谢留言，这里会持续归档新的实验与笔记。"></textarea>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button class="btn primary" type="button" onclick="saveGbEntry()">保存到列表</button>
+            <button class="btn" type="button" onclick="resetGbForm()">清空</button>
+          </div>
+        </div>
+        <div class="gb-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-family:ui-monospace,monospace; font-size:11px; color:#888;">
+            <span>已收录预览（共 <strong id="gbEdCount" style="color:#f5f5f5;">0</strong> 条）</span>
+            <label style="cursor:pointer; color:#cfcfcf; text-decoration:underline;">
+              导入 guestbook-data.js
+              <input type="file" accept=".js,.json" style="display:none;" onchange="importGbFile(event)" />
+            </label>
+          </div>
+          <div class="gb-ed-list" id="gbEdList"></div>
+        </div>
+      </div>
+      <div class="gb-modal-foot">
+        <span>修改自动暂存在浏览器本地，导出后覆盖根目录 <code>guestbook-data.js</code> 即可生效。</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" type="button" onclick="copyGbJs()">复制 JS 代码</button>
+          <button class="btn primary" type="button" onclick="exportGbData()">导出 guestbook-data.js</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
