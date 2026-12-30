@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邮件回复模板 · ARCHIVE // 0x00</title>
+<style>
+  body {
+    margin: 0; padding: 40px 20px 80px;
+    background: #f4f4f4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #1a1a1a;
+  }
+  .wrap { max-width: 600px; margin: 0 auto; }
+  .tip {
+    font-size: 13px; line-height: 1.8; color: #555;
+    background: #fff; border: 1px solid #ddd;
+    padding: 16px 18px; margin-bottom: 24px;
+  }
+  .tip b { color: #111; }
+  .tip code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #f0f0f0; padding: 1px 4px; }
+  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; letter-spacing: .08em;
+    padding: 8px 14px; background: #111; color: #fff;
+    border: 1px solid #111; cursor: pointer;
+  }
+  button:active { transform: translateY(1px); }
+  .label {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px; letter-spacing: .14em; color: #777;
+    margin: 28px 0 10px;
+  }
+  /* 可编辑区只在本页生效，不进复制结果 */
+  [contenteditable]:focus { outline: 1px dashed #5a5a5a; outline-offset: 8px; }
+  [contenteditable]:empty::before { content: "点这里写正文"; color: #999; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="tip">
+    <b>用法</b>：正文直接在信里改写，写完点「复制 HTML」，再去邮箱<b>正文区</b>粘贴。
+    <br><b>主题</b>：<code>ARCHIVE // 数字档案室 · 回你的信</code>
+    <br><b>别放进签名</b>：签名每封都带，最容易触发风控，只放一两行纯文字就够。
+    <br><b>拦截的原因是文字不是样式</b>：「卷宗」「回执」这类公文催收词才是雷，深色卡片本身能过。现在全文已无这两个词，若哪天又被拦，先换 02 轻量版试。
+  </div>
+
+  <div class="label">01 / 深色主版 —— 发送用这版，正文可直接改写</div>
+  <table id="mail" cellpadding="0" cellspacing="0" border="0" width="100%"
+         style="width:100%;max-width:600px;border-collapse:collapse;background:#080808;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;">
+    <tr>
+      <td style="height:2px;background:#f5f5f5;font-size:0;line-height:0;">&nbsp;</td>
+    </tr>
+    <tr>
+      <td style="padding:18px 24px 14px 24px;">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;">
+          <tr>
+            <td valign="middle" style="font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:12px;letter-spacing:.16em;color:#f5f5f5;white-space:nowrap;">
+              ARCHIVE&nbsp;0x00&nbsp;//&nbsp;数字档案室
+            </td>
+            <td align="right" valign="middle" style="font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:10.5px;letter-spacing:.12em;color:#8a8a8a;white-space:nowrap;padding-left:12px;">
+              [MSG]&nbsp;·&nbsp;留档
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:0 24px;">
+        <div style="height:1px;background:#262626;font-size:0;line-height:0;">&nbsp;</div>
+      </td>
+    </tr>
+    <tr>
+      <td class="mail-body" contenteditable="true" spellcheck="false" style="padding:22px 24px 6px 24px;font-size:14px;line-height:1.9;color:#f5f5f5;">
+        <p style="margin:0 0 14px 0;">［称呼］你好，</p>
+        <p style="margin:0 0 14px 0;">［正文第一段：先回应对方具体提到的那件事］</p>
+        <p style="margin:0 0 14px 0;">［正文第二段：给你的判断或结论，一两句就够］</p>
+        <p style="margin:0 0 14px 0;">［可选的补充：链接、附件说明］</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:18px 24px 0 24px;">
+        <div style="height:1px;background:#262626;font-size:0;line-height:0;">&nbsp;</div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:14px 24px 18px 24px;font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:10.5px;letter-spacing:.1em;line-height:1.9;color:#8a8a8a;">
+        本条回复编入来信档案&nbsp;·&nbsp;留档不改<br>
+        [MSG]&nbsp;·&nbsp;ARCHIVE&nbsp;0x00&nbsp;//&nbsp;REPLY
+      </td>
+    </tr>
+  </table>
+  <div class="row">
+    <button class="copy-dark">复制 HTML</button>
+  </div>
+
+  <div class="label">02 / 轻量版 —— 万一又被拦，换这版发</div>
+  <div id="lite" style="max-width:600px;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;line-height:1.9;color:#1a1a1a;">
+    <div style="font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:12px;letter-spacing:.16em;color:#111111;">
+      ARCHIVE&nbsp;0x00&nbsp;//&nbsp;数字档案室
+    </div>
+    <div style="height:1px;background:#d8d8d8;font-size:0;line-height:0;margin:12px 0 20px;">&nbsp;</div>
+    <div class="mail-body">
+      <p style="margin:0 0 14px 0;">［称呼］你好，</p>
+      <p style="margin:0 0 14px 0;">［正文第一段：先回应对方具体提到的那件事］</p>
+      <p style="margin:0 0 14px 0;">［正文第二段：给你的判断或结论，一两句就够］</p>
+      <p style="margin:0;">［可选的补充：链接、附件说明］</p>
+    </div>
+    <div style="height:1px;background:#d8d8d8;font-size:0;line-height:0;margin:20px 0 10px;">&nbsp;</div>
+    <div style="font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:10.5px;letter-spacing:.1em;line-height:1.9;color:#8a8a8a;">
+      本条回复编入来信档案&nbsp;·&nbsp;留档不改<br>
+      [MSG]&nbsp;·&nbsp;ARCHIVE&nbsp;0x00&nbsp;//&nbsp;REPLY
+    </div>
+  </div>
+  <div class="row">
+    <button class="copy-lite">复制 HTML</button>
+  </div>
+
+</div>
+
+<script>
+  const darkBody = document.querySelector("#mail .mail-body");
+  const liteBody = document.querySelector("#lite .mail-body");
+
+  // 轻量版只是备用，正文跟着深版走
+  darkBody.addEventListener("input", () => {
+    liteBody.innerHTML = darkBody.innerHTML;
+  });
+
+  async function copyHtml(id) {
+    const el = document.getElementById(id);
+    const clone = el.cloneNode(true);
+    // 编辑属性不能跟着邮件发出去
+    clone.querySelectorAll("[contenteditable]").forEach((n) => n.removeAttribute("contenteditable"));
+    clone.querySelectorAll("[spellcheck]").forEach((n) => n.removeAttribute("spellcheck"));
+    try {
+      const item = new ClipboardItem({
+        "text/html": new Blob([clone.outerHTML], { type: "text/html" }),
+        "text/plain": new Blob([el.innerText], { type: "text/plain" }),
+      });
+      await navigator.clipboard.write([item]);
+      return true;
+    } catch (e) {
+      // 富文本剪贴板被拒时退回选中复制
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const ok = document.execCommand("copy");
+      sel.removeAllRanges();
+      return ok;
+    }
+  }
+
+  const mainBtn = document.querySelector(".copy-dark");
+  const liteBtn = document.querySelector(".copy-lite");
+
+  async function handleCopy(btn, targetId) {
+    const ok = await copyHtml(targetId);
+    btn.textContent = ok ? "已复制" : "复制失败，请手动全选";
+    setTimeout(() => { btn.textContent = "复制 HTML"; }, 2000);
+  }
+
+  mainBtn.addEventListener("click", () => handleCopy(mainBtn, "mail"));
+  liteBtn.addEventListener("click", () => handleCopy(liteBtn, "lite"));
+</script>
+</body>
+</html>
