@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <defs>
+    <pattern id="dot" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#e0e0e0"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="360" fill="#fafafa"/>
+  <rect width="800" height="360" fill="url(#dot)"/>
+  <rect x="24" y="24" width="752" height="312" fill="none" stroke="#d8d8d8" stroke-width="1"/>
+  <text x="42" y="50" font-family="monospace" font-size="11" font-weight="700" fill="#111111" letter-spacing="1.5">NOTE // 02 · SIMPLIFICATION CHECKLIST</text>
+  <rect x="180" y="75" width="440" height="210" fill="none" stroke="#111111" stroke-width="1.5"/><rect x="215" y="112" width="14" height="14" fill="#111111"/><text x="242" y="124" font-family="monospace" font-size="12" fill="#111111">REMOVE UNUSED COMMENTS</text><rect x="215" y="152" width="14" height="14" fill="#111111"/><text x="242" y="164" font-family="monospace" font-size="12" fill="#111111">REMOVE VISITOR COUNTERS</text><rect x="215" y="192" width="14" height="14" fill="none" stroke="#111111" stroke-width="1.5"/><text x="242" y="204" font-family="monospace" font-size="12" fill="#111111">KEEP CONTENT &amp; RULES CLEAR</text><text x="215" y="252" font-family="monospace" font-size="11" fill="#888888">ARCHIVE // MINIMALIST NOTE</text>
+</svg>
