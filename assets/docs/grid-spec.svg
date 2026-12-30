@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <defs>
+    <pattern id="dot" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#e0e0e0"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="360" fill="#fafafa"/>
+  <rect width="800" height="360" fill="url(#dot)"/>
+  <rect x="24" y="24" width="752" height="312" fill="none" stroke="#d8d8d8" stroke-width="1"/>
+  <text x="42" y="50" font-family="monospace" font-size="11" font-weight="700" fill="#111111" letter-spacing="1.5">FIG // 02 · 22PX DOT-MATRIX / MATCHING SPEC</text>
+  <rect x="120" y="70" width="560" height="220" fill="none" stroke="#111111" stroke-width="1.5"/><line x1="120" y1="125" x2="680" y2="125" stroke="#d8d8d8" stroke-dasharray="4 4"/><line x1="120" y1="180" x2="680" y2="180" stroke="#d8d8d8" stroke-dasharray="4 4"/><line x1="120" y1="235" x2="680" y2="235" stroke="#d8d8d8" stroke-dasharray="4 4"/><rect x="150" y="86" width="120" height="24" fill="#111111"/><text x="166" y="102" font-family="monospace" font-size="11" fill="#fafafa">BG: #FAFAFA</text><rect x="290" y="86" width="130" height="24" fill="#e0e0e0"/><text x="304" y="102" font-family="monospace" font-size="11" fill="#111111">DOT: #E0E0E0</text><rect x="440" y="86" width="110" height="24" fill="none" stroke="#111111"/><text x="454" y="102" font-family="monospace" font-size="11" fill="#111111">GAP: 22PX</text><text x="150" y="160" font-family="monospace" font-size="12" fill="#444444">PIPELINE: 人员映射 → 运单号 → 姓名 → 人员类型 → 部门映射</text><text x="150" y="215" font-family="monospace" font-size="12" fill="#666666">RECONCILE: (原始金额 - 人工忽略) == Σ 各去向之和</text>
+</svg>
