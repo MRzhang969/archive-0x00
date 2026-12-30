@@ -701,7 +701,7 @@
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" src="" alt="预览大图" /></div>
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" alt="预览大图" /></div>
 
   <div class="search-backdrop" id="searchModal" onclick="if(event.target===this) closeSearch()">
     <div class="search-box">
@@ -986,7 +986,7 @@
     function goGbPage(p) { gbPage = p; renderGuestbook(true); }
 
     // 邮箱单点来源，两处 COPY MAIL 都读这里
-    const GUESTBOOK_EMAIL_V122 = "reminisce@muse.ai";
+    const GUESTBOOK_EMAIL_V122 = "xxxxxxxx@gmail.com";
 
     let gbCopyTimer = null;
 
@@ -1129,11 +1129,13 @@
           </div>
         </div>` : "";
 
-      const imgHtml = item.images.map((img) => `
+      const imgHtml = item.images.map((img) => {
+        return `
         <figure class="archive-fig ${item.type === 'rip' ? 'is-rip' : ''}">
-          <img src="${img.src}" alt="${escapeHtml(img.caption)}" onclick="openLightbox('${img.src}')" />
+          <img src="${img.src}" alt="${escapeHtml(img.caption)}" loading="lazy" decoding="async" onclick="openLightbox('${img.src}')" />
           <figcaption>${escapeHtml(img.caption)}</figcaption>
-        </figure>`).join("");
+        </figure>`;
+      }).join("");
 
       content.innerHTML = `
         <div class="reader-meta">
