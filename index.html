@@ -4,8 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARCHIVE // 0x00 — 数字档案室</title>
-  <meta name="description" content="ARCHIVE // 0x00 数字档案室：技术文档、项目废案与生活随笔的黑白归档。零构建、纯静态，支持全局检索与光晕反色。" />
+  <meta name="description" content="一个只读的数字档案室：技术文档、项目废案、生活随笔，以及来自外部的信号回执。留档，不自动清理。欢迎翻看。" />
   <meta name="theme-color" content="#080808" />
+  <!-- 微信/社交分享只读 og 标签，抓取后会缓存 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ARCHIVE 0x00 · 档案室" />
+  <meta property="og:description" content="只读档案室。留档，不自动清理。" />
+  <meta property="og:url" content="https://archive-0x00.pages.dev/" />
+  <meta property="og:image" content="https://archive-0x00.pages.dev/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="1200" />
+  <meta name="twitter:card" content="summary_large_image" />
   <!-- 徽章图形全站共 4 处：本行标签页图标、syncFavicon 反色模板、导航栏 .nav-brand、首屏 .hero-logo。
        四处必须共用同一段路径数据，改一处就要全部同改，否则标签页与页面里的徽章会慢慢长得不一样 -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23080808'/%3E%3Cpath fill='%23FFFFFF' fill-rule='evenodd' d='M20,16 L50,41 L50,84 L20,59 Z M24,24.2 L24,57 L46,75.4 L46,42.6 Z'/%3E%3Cpolygon points='50,41 80,16 80,59 50,84' fill='%23FFFFFF'/%3E%3C/svg%3E" />
@@ -719,7 +728,7 @@
     let currentReaderId = null;
     let readerOpenedViaPush = false;
     const SITE_TITLE = "ARCHIVE // 0x00 — 数字档案室";
-    const SITE_DESC = "ARCHIVE // 0x00 数字档案室：技术文档、项目废案与生活随笔的黑白归档。零构建、纯静态，支持全局检索与光晕反色。";
+    const SITE_DESC = "一个只读的数字档案室：技术文档、项目废案、生活随笔，以及来自外部的信号回执。留档，不自动清理。欢迎翻看。";
     let searchHits = [];
     let selectedSearchIdx = 0;
 
