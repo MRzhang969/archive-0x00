@@ -12,3 +12,7 @@
 
 /assets/rip/*
   Cache-Control: public, max-age=604800
+
+# 分享封面：微信抓取走同一台边缘节点，缓存住能让后续抓取直接命中，不必回源
+/assets/og-cover.jpg
+  Cache-Control: public, max-age=31536000, immutable
