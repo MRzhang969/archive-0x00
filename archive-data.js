@@ -12,6 +12,25 @@ window.ARCHIVE_DATA_RAW = {
   },
   "items": [
     {
+      "_comment": "",
+      "id": "log-11",
+      "type": "log",
+      "date": "2026-12-31",
+      "title": "给风写一行代码",
+      "tags": [
+        "code",
+        "moto",
+        "2027"
+      ],
+      "images": [
+        {
+          "src": "assets/logs/2026-12-31-log-11-1.jpg",
+          "caption": "NOTE // 01 ·  2026-12-31 · 准备迎接 0x01"
+        }
+      ],
+      "body": "深夜的屏幕，是你的小宇宙。\n一行行代码，从天黑敲到凌晨，\n黑白灰的配色，改了又改，\n登录框的动效，挪了又挪。\n域名、托管、数据库。\n原来热爱，就是没人催也醒着。\n\n油门一拧，风就有了形状。\n那辆摩托车陪你穿过街头小巷。\n运动相机悄悄开机，\n把一路的风，存成小小行星。\n路会旧，但骑过的心不会。\n\n你是那种，把好奇心当工具的人。\n白天把表格理顺，\n夜里把网页点亮，\n每一个难题，都被你拆成小步。\n\n愿新的一年，胎压刚好，\n网页上线那天，有人点赞，\n愿你骑车去看海，代码一次跑通。\n\n其实你早就知道，\n上线的从来不止是一个网页，\n抵达的也从来不止是那片海。\n\n你只是在用自己的方式，\n在这个喧嚣又匆忙的人间，\n认领一块绝对由你做主的小小领地。\n在那里，光影听你的，\n速度听你的，\n就连时间流逝的节奏，也听你的。\n\n愿你永远保有这间赛博与荒野并存的避难所，\n无论走多远，\n一回头，屏幕还亮着，车灯也还亮着。"
+    },
+    {
       "id": "doc-17",
       "type": "doc",
       "date": "2026-12-29",
@@ -22,7 +41,8 @@ window.ARCHIVE_DATA_RAW = {
         "工程实践"
       ],
       "images": [],
-      "body": "## 三条口径\n\n三个模块稳定后进入收口：只清缺陷、修口径，不再加新模块。架构在前一篇里写过，这里只记三条口径和两段值得留的代码。\n\n**快递月结**：账单缺工号时按「人员映射 → 运单号 → 姓名 → 人员类型 → 部门映射」的顺序依次尝试，一旦命中就停，避免后面的匹配把前面的结论覆盖掉。部门路径按 `/` 逐级截头；同名、同工号多部门、到付单一律进未匹配，交人工处理。\n\n**巡查台账**：先清洗，去序号、行尾标点、括号备注和多余空格，再按「板块 → 重点项」两轮匹配；五列全同视为重复行，重导不翻倍。\n\n**考勤结算**：行内改过时间按改后重判，建行时写死的状态让位；改成正常时间就该取消异常。缺卡保留「异常」，但工时仍按班次标准给，不显示横杠。\n\n## 路径对不齐，砍到剩两级就停\n\n花名册给四级路径，映射里只有后三级，硬比必然全不命中，模糊匹配又会把“三组的张三”认成“五组的张三”。\n\n按 `/` 拆层，从完整路径逐级砍头，用剩下的尾巴去比映射路径的末尾。只砍到剩两级为止——再短就只剩组名，认错概率大于认对。命中多条不同的完整路径时返回 `null`，丢进未匹配清单，不替人挑第一条。\n\n```js\nfunction findDeptByPath(raw) {\n  const exact = findByFullPath(raw);            // 先试完整路径\n  if (exact) return { dept: exact, dropped: 0 };\n  const segs = raw.split(\"/\").map(s => s.trim()).filter(Boolean);\n  for (let k = segs.length; k >= 2; k--) {      // 砍到剩两级就停\n    const dropped = segs.length - k;\n    const tail = segs.slice(dropped).join(\"/\");\n    const hits = depts.filter(d => tailOf(d.admin, k) === tail);\n    if (!hits.length) continue;\n    const same = hits.every(h => h.admin === hits[0].admin);\n    return (hits.length === 1 || same)\n      ? { dept: hits[0], dropped }\n      : { dept: null, dropped, ambiguous: hits };\n  }\n  return { dept: null, dropped: 0 };\n}\n```\n\n原实现还记着每一轮试过的路径，日志里能看见哪一级命中。对齐要有限轮、可回放，不靠相似度猜。\n\n## 下班卡落在了第二天\n\n晚班 24:00 下班，卡是次日 `00:0x`。拿当天时间直接比，每一行都会判早退，而且很隐蔽——台账有数据，只是状态全红。\n\n换成相对班次开始的绝对秒：班次长度用环形差算，下班基准是上班秒加长度，超过 86400 就说明跨了零点。\n\n```js\nconst len    = ((endSec - startSec) + 86400) % 86400;   // 环形差，跨天成立\nconst endAbs = startSec + len;                          // > 86400 即跨零点\nlet inSec = toSec(first), outSec = toSec(last);\nif (inSec < startSec - 12 * 3600) inSec += 86400;          // 凌晨上班卡\nif (outSec < inSec && endAbs >= 86400) outSec += 86400;    // 0x:xx 归次日\nconst late  = inSec > startSec;\nconst early = outSec < startSec + len;\n```\n\n手改时间沿用同一口径：改过的一侧以改为准，没改的一侧仍取原始卡，两侧都缺记缺卡。\n\n## 对账怎么自证没丢钱\n\n页面上常驻一条等式：**原始 − 人工忽略 = 有效 + 未匹配 + 到付待处理 + 到付已删**，差小于 0.01 才算平。它不依赖匹配逻辑正确，只要求每一行都落进某个桶；匹配错了只体现在“未匹配”变多，单据不会凭空消失。\n\n## 几笔遗留\n\n迟到容差精确到秒，实际该给几十秒宽限；同日多卡取哪一张尚未定稿；三个弹窗统一 440px 后窄屏表现还需再观察一轮。"
+      "body": "## 三条口径\n\n三个模块稳定后进入收口：只清缺陷、修口径，不再加新模块。架构在前一篇里写过，这里只记三条口径和两段值得留的代码。\n\n**快递月结**：账单缺工号时按「人员映射 → 运单号 → 姓名 → 人员类型 → 部门映射」的顺序依次尝试，一旦命中就停，避免后面的匹配把前面的结论覆盖掉。部门路径按 `/` 逐级截头；同名、同工号多部门、到付单一律进未匹配，交人工处理。\n\n**巡查台账**：先清洗，去序号、行尾标点、括号备注和多余空格，再按「板块 → 重点项」两轮匹配；五列全同视为重复行，重导不翻倍。\n\n**考勤结算**：行内改过时间按改后重判，建行时写死的状态让位；改成正常时间就该取消异常。缺卡保留「异常」，但工时仍按班次标准给，不显示横杠。\n\n## 路径对不齐，砍到剩两级就停\n\n花名册给四级路径，映射里只有后三级，硬比必然全不命中，模糊匹配又会把“三组的张三”认成“五组的张三”。\n\n按 `/` 拆层，从完整路径逐级砍头，用剩下的尾巴去比映射路径的末尾。只砍到剩两级为止——再短就只剩组名，认错概率大于认对。命中多条不同的完整路径时返回 `null`，丢进未匹配清单，不替人挑第一条。\n\n```js\nfunction findDeptByPath(raw) {\n  const exact = findByFullPath(raw);            // 先试完整路径\n  if (exact) return { dept: exact, dropped: 0 };\n  const segs = raw.split(\"/\").map(s => s.trim()).filter(Boolean);\n  for (let k = segs.length; k >= 2; k--) {      // 砍到剩两级就停\n    const dropped = segs.length - k;\n    const tail = segs.slice(dropped).join(\"/\");\n    const hits = depts.filter(d => tailOf(d.admin, k) === tail);\n    if (!hits.length) continue;\n    const same = hits.every(h => h.admin === hits[0].admin);\n    return (hits.length === 1 || same)\n      ? { dept: hits[0], dropped }\n      : { dept: null, dropped, ambiguous: hits };\n  }\n  return { dept: null, dropped: 0 };\n}\n```\n\n原实现还记着每一轮试过的路径，日志里能看见哪一级命中。对齐要有限轮、可回放，不靠相似度猜。\n\n## 下班卡落在了第二天\n\n晚班 24:00 下班，卡是次日 `00:0x`。拿当天时间直接比，每一行都会判早退，而且很隐蔽——台账有数据，只是状态全红。\n\n换成相对班次开始的绝对秒：班次长度用环形差算，下班基准是上班秒加长度，超过 86400 就说明跨了零点。\n\n```js\nconst len    = ((endSec - startSec) + 86400) % 86400;   // 环形差，跨天成立\nconst endAbs = startSec + len;                          // > 86400 即跨零点\nlet inSec = toSec(first), outSec = toSec(last);\nif (inSec < startSec - 12 * 3600) inSec += 86400;          // 凌晨上班卡\nif (outSec < inSec && endAbs >= 86400) outSec += 86400;    // 0x:xx 归次日\nconst late  = inSec > startSec;\nconst early = outSec < startSec + len;\n```\n\n手改时间沿用同一口径：改过的一侧以改为准，没改的一侧仍取原始卡，两侧都缺记缺卡。\n\n## 对账怎么自证没丢钱\n\n页面上常驻一条等式：**原始 − 人工忽略 = 有效 + 未匹配 + 到付待处理 + 到付已删**，差小于 0.01 才算平。它不依赖匹配逻辑正确，只要求每一行都落进某个桶；匹配错了只体现在“未匹配”变多，单据不会凭空消失。\n\n## 几笔遗留\n\n迟到容差精确到秒，实际该给几十秒宽限；同日多卡取哪一张尚未定稿；三个弹窗统一 440px 后窄屏表现还需再观察一轮。",
+      "_comment": ""
     },
     {
       "id": "log-10",
