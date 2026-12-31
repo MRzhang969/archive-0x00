@@ -7,6 +7,6 @@
   <rect width="800" height="360" fill="#fafafa"/>
   <rect width="800" height="360" fill="url(#dot)"/>
   <rect x="24" y="24" width="752" height="312" fill="none" stroke="#d8d8d8" stroke-width="1"/>
-  <text x="42" y="50" font-family="monospace" font-size="11" font-weight="700" fill="#111111" letter-spacing="1.5">FIG // 03 · SVG STROKE & MITER JOIN</text>
-  <polygon points="180,100 280,180 280,270 180,190" fill="none" stroke="#999999" stroke-width="8" stroke-linejoin="round"/><text x="180" y="298" font-family="monospace" font-size="11" fill="#666666">BEFORE: width=6 / round</text><polygon points="480,100 580,180 580,270 480,190" fill="none" stroke="#111111" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="6"/><text x="480" y="298" font-family="monospace" font-size="11" fill="#111111">AFTER: width=2.6 / miter</text>
+  <text x="42" y="50" font-family="monospace" font-size="11" font-weight="700" fill="#111111" letter-spacing="1.5">FIG // 03 · SVG STROKE &amp; MITER JOIN</text>
+  <polygon points="180,100 280,180 280,270 180,190" fill="none" stroke="#999999" stroke-width="8" stroke-linejoin="round"/><text x="180" y="298" font-family="monospace" font-size="11" fill="#666666">BEFORE: width=8 / round</text><polygon points="480,100 580,180 580,270 480,190" fill="none" stroke="#111111" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="6"/><text x="480" y="298" font-family="monospace" font-size="11" fill="#111111">AFTER: width=2.6 / miter</text>
 </svg>
